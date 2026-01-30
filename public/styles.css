@@ -1,1 +1,204 @@
-/* útfæra */
+:root {
+    --blu: rgb(82, 82, 242);
+    --gre: rgb(46, 201, 46);
+    --red: rgb(214, 48, 48);
+    --gold: rgb(255, 210, 5);
+
+    --brd_clr: #5d1ea0;
+    --txt_clr: #541ee9;
+    --bck_clr: #8987d4;
+
+    --qst_clr: rgb(243, 243, 243);
+}
+
+body {
+    font-family: system-ui, sans-serif;
+    margin: 24px;
+    background-color: rgb(85, 50, 105);
+}
+
+a {
+    text-decoration: none;
+}
+
+ul {
+    max-width: fit-content;
+    margin: 0 auto;
+}
+
+/********************/
+/* links og headers */
+/********************/
+
+.category-links {
+    list-style: none;
+    font-size: larger;
+    padding: 18px;
+    margin: 0 auto;
+    max-width: fit-content;
+    background-color: var(--bck_clr);
+    border: 2px solid var(--brd_clr);
+    border-radius: 8px;
+}
+
+.category-links li {
+    margin: 36px 0;
+}
+
+.category-links a, 
+.category-links a:visited {
+    color: var(--qst_clr);
+    text-decoration: none;
+    font-weight: bolder;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 16px;
+}
+
+.page-title {
+    text-align: center;
+    margin: 0 0 24px 0;
+    font-size: 56px;
+    color: var(--gold);
+}
+
+.page-subtitle {
+    color: var(--gold);
+    text-align: center;
+    margin: 0 0 24px 0;
+    font-size: 24px;
+    text-decoration: none;
+}
+
+.page-subtitle a,
+.page-subtitle a:visited {
+    color: var(--gold);
+    text-decoration: underline;
+}
+
+/****************************/
+/* Stillingar og stigatafla */
+/****************************/
+
+.controls {
+    padding: 24px;
+    border: 2px solid var(--brd_clr);
+    background-color: var(--bck_clr);
+    border-radius: 8px;
+    margin: 12px 0;
+    color: var(--qst_clr);
+
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-start;
+}
+
+.controls label {
+    display: flex;
+    gap: 6px;
+}
+
+.controls #reroll {
+    align-self: flex-start;
+}
+
+.controls .info {
+    display: grid;
+    gap: 6px;
+    margin: 12px 0;
+}
+
+.controls .info p {
+    margin: 0;
+}
+
+.scoreboard {
+    display: flex;
+    padding: 16px;
+    background-image: linear-gradient(to right, var(--gre) 0%, var(--gre) 50%, var(--red) 50%, var(--red) 100%);
+    border-radius: 8px;
+    border-color: var(--brd_clr);
+    margin: 16px 0;
+}
+
+.scoreboard .score {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 20px;
+    color: var(--qst_clr);
+}
+
+.scoreboard .score-correct {
+    justify-content: flex-start;
+    font-weight: 670;
+}
+
+.scoreboard .score-wrong {
+    justify-content: flex-end;
+    font-weight: 670;
+}
+
+.scoreboard .label {
+    font-weight: 360;
+}
+
+/*************************/
+/* Spurningar og hnappar */
+/*************************/
+
+#questions {
+    display: grid;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.question {
+    padding: 12px;
+    background-color: var(--qst_clr);
+    border: 2px solid var(--brd_clr);
+    border-radius: 8px;
+    color: var(--txt_clr);
+}
+
+.buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+.button-reveal {
+    padding: 8px 10px;
+    border: 1px solid #aaa;
+    border-radius: 8px;
+    background: aliceblue;
+    cursor: pointer;
+}
+
+.button-correct {
+    padding: 12px 16px;
+    border: 1px solid green;
+    border-radius: 8px;
+    background: var(--gre);
+    cursor: pointer;
+    color: aliceblue;
+}
+
+.button-wrong {
+    padding: 12px 16px;
+    border: 1px solid darkred;
+    border-radius: 8px;
+    background: var(--red);
+    cursor: pointer;
+    color: aliceblue;
+}
+
+.button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

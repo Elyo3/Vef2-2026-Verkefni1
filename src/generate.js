@@ -1,89 +1,64 @@
 import fs from "node:fs/promises";
+import path from "node:path";
 import { parseLine } from "./lib/parse.js";
-import {
-  generateQuestionHtml,
-  generateQuestionCategoryHtml,
-  generateIndexHtml,
-} from "./lib/html.js";
+import { generateCategoryHtml, generateIndexHtml } from "./lib/html.js";
 
-const MAX_QUESTIONS_PER_CATEGORY = 100;
+const MAX_QUESTIONS_PER_PAGE = 50;
 
-/*
-const CATEGORY_SLUG = {
-  1: "almenn-kunnata",
-  2: "nattura-og-visindi",
-  3: "bokmenntir-og-listir",
-  4: "saga",
-  5: "landafraedi",
-  6: "skemmtun-og-afthreying",
-  7: "ithrottir-og-tomstundir"  
-};
-
-const CATEGORY_TITLE = {
-  1: "Almenn kunnátta",
-  2: "Náttúra og vísindi",
-  3: "Bókmenntir og listir",
-  4: "Saga",
-  5: "Landafræði",
-  6: "Skemmtun og afþreying",
-  7: "Íþróttir og tómstundir"  
-};
-
-
-function escapeHtml(s) {
-  return String(s)
-    .replaceAll("&", "&amp")
-    .replaceAll("<", "&lt")
-    .replaceAll(">", "&gt")
-    .replaceAll('"', "&quot")
-    .replaceAll("'", "&#039")
-}
-
-function generateQuestionHtml(q) {
-  const html = `
-    <section>
-      <h3>${escapeHtml(q.question)}</h3>
-      <p>${escapeHtml(q.answer)}</p>
-    </section>`;
-
-  return html;
-}
-*/
+const CATEGORIES = [
+  { number: 1, slug: "almenn-kunnatta", title: "Almenn kunnátta" },
+  { number: 2, slug: "nattura-og-visindi", title: "Náttúra og vísindi" },
+  { number: 3, slug: "bokmenntir-og-listir", title: "Bókmenntir og listir" },
+  { number: 4, slug: "saga", title: "Saga" },
+  { number: 5, slug: "landafraedi", title: "Landafræði" },
+  { number: 6, slug: "skemmtun-og-afthreying", title: "Skemmtun og afþreying" },
+  { number: 7, slug: "ithrottir-og-tomstundir", title: "Íþróttir og tómstundir" }
+];
 
 async function main() {
-  // búa til dist möppu ef ekki til
-  const distPath = "./dist";
-  await fs.mkdir(distPath, { recursive: true });
+  const distDir = "./dist";
+  await fs.mkdir(distDir, { recursive: true });
+
+  await fs.copyFile("./public/scripts.js", "./dist/scripts.js");
+  await fs.copyFile("./public/styles.css", "./dist/styles.css");
 
   const content = await fs.readFile("./questions.csv", "utf-8");
-
   const lines = content.split("\n");
 
-  const questions = lines.map(parseLine);
+  const questions = [];
+  for (let i = 0; i < lines.length; i++) {
+    const q = parseLine(lines[i], i + 1);
+    if (q) questions.push(q);
+  }
 
-  const qualityHistoryQuestions = questions
-    .filter((q) => q && q.categoryNumber === "4" && q.quality === "3")
-    .slice(0, MAX_QUESTIONS_PER_CATEGORY);
+  const byCategory = new Map();
+  for (const q of questions) {
+    const arr = byCategory.get(q.categoryNumber) ?? [];
+    arr.push(q);
+    byCategory.set(q.categoryNumber, arr);
+  }
 
-  
-  // TODO ítra gegnum alla flokka og búa til
-  //const output = generateQuestionHtml(qualityHistoryQuestions[0]);
-  const questionsHtml = qualityHistoryQuestions
-    .map(generateQuestionHtml)
-    .join("\n");
+  const indexHtml = generateIndexHtml(
+    CATEGORIES.map(({ slug, title }) => ({ slug, title })),
+  );
+  await fs.writeFile("./dist/index.html", indexHtml, "utf-8");
 
-  const output = generateQuestionCategoryHtml("Saga", questionsHtml);
+  for (const category of CATEGORIES) {
+    const qs = byCategory.get(category.number) ?? [];
+    const html = generateCategoryHtml({
+      title: category.title,
+      slug: category.slug,
+      maxQuestions: MAX_QUESTIONS_PER_PAGE,
+      questions: qs,
+    });
 
-  const path = "./dist/saga.html";
-
-  await fs.writeFile(path, output, "utf-8");
-
-  // TODO búa til alla hina flokkana
-
-  // TODO búa til index
-  const indexHtml = generateIndexHtml();
-
-  await fs.writeFile('./dist/index.html', indexHtml, "utf-8")
+    await fs.writeFile(
+      path.join(distDir, `${category.slug}.html`),
+      html,
+      "utf-8",
+    );
+  }
+  // Spurningar munu ekki birtast á html skrá þegar skoðað er gegnum "open/_.html", virkar þegar keyrt er "npm run dev" útaf script.js
 }
 
 main().catch((error) => {

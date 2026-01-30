@@ -1,45 +1,69 @@
-/*
 const CATEGORIES = new Set([1, 2, 3, 4, 5, 6, 7]);
 
-export function parseQuestions(line, lineNo) {
+// Chet G. Peter hjálpaði með þetta. 
+// Hjálparfall sem á að meðhöndla þessar stupid gæsalappir og kommur í csv skráni
+function parseCSVLine(line) {
+  const output = [];
+  let current = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+    const nextChar = line[i + 1];
+
+    if (char === '"') {
+      if (inQuotes && nextChar === '"') {
+        current += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (char === ',' && !inQuotes) {
+      output.push(current.trim());
+      current = '';
+    } else {
+      current += char;
+    }
+  }
+
+  output.push(current.trim());
+
+  return output;
+}
+
+export function parseLine(line, lineNo) {
   const trimmed = line.replace(/\r$/, "").trim();
   if (!trimmed) return null;
 
-  const parts = trimmed.split(",");
+  const parts = parseCSVLine(trimmed);
 
   if (parts.length < 6) {
-    console.warn(`[line ${lineNo}] Sleppi: of fáir reitir (${parts.length})`);
+    console.warn(`[line ${lineNo}] Sleppi: aðeins of fáir reitir (${parts.length})`);
     return null;
   }
 
-  // Reitir  = category, subCategory, difficulty, quality, answer
-  const categoryNumber = Number(parts[0]);
-
+  const categoryNumber = Number((parts[0]));
   const subCategory = (parts[1] ?? "").trim() || null;
-
-  const difficulty = Number(parts[2]);
+  const difficulty = Number((parts[2]));
 
   const qualityRaw = (parts[3] ?? "").trim();
   const quality = qualityRaw === "" ? null : Number(qualityRaw);
 
   const answer = (parts[parts.length - 1] ?? "").trim();
+  const question = (parts.slice(4, parts.length - 1).join(",").trim());
 
-  // 
-  const question = parts.slice(4, parts.length - 1).join(",").trim();
-
-  // Validation
-  if ( !Number.isInteger(categoryNumber) || !CATEGORIES.has(categoryNumber)) {
-    console.warn(`[line ${lineNo}] Sleppi: ólöglegt catgoryNumber="${parts[0]}"`);
+  if (!Number.isInteger(categoryNumber) || !CATEGORIES.has(categoryNumber)) {
+    console.warn(`[line ${lineNo}] Sleppi: ILLEGAL! categoryNumber="${parts[0]}"`);
     return null;
   }
 
   if (!Number.isInteger(difficulty) || difficulty < 1 || difficulty > 3) {
-    console.warn(`[line ${lineNo}] Sleppi: ólöglegt difficulty="${parts[2]}"`);
+    console.warn(`[line ${lineNo}] Sleppi: ILLEGAL! difficulty="${parts[2]}"`);
     return null;
   }
 
   if (quality !== null && (!Number.isInteger(quality) || quality < 1 || quality > 3)) {
-    console.warn(`[line ${lineNo}] Sleppi: ólöglegt quality="${parts[3]}"`);
+    console.warn(`[line ${lineNo}] Sleppi: ILLEGAL! quality="${parts[3]}"`);
     return null;
   }
 
@@ -48,69 +72,12 @@ export function parseQuestions(line, lineNo) {
     return null;
   }
 
-  return {
-    categoryNumber,
-    subCategory,
-    difficulty,
+  return { 
+    categoryNumber, 
+    subCategory, 
+    difficulty, 
     quality, 
     question, 
-    answer,
+    answer 
   };
-}
-*/
-
-export function parseQuestions() {
-  return 'test';
-}
-
-/**
- *
- * @param {string} line
- * @returns
- */
-
-export function parseLine(line) {
-  const split = line.split(",");
-
-  if (split.length !== 6) {
-    return null
-  }
-
-  // TODO mappa categoryNumber yfir í streng samkvæmt skjölin
-    /*
-    1 	Almenn kunnátta
-    2 	Náttúra og vísindi
-    3 	Bókmenntir og listir
-    4 	Saga
-    5 	Landafræði
-    6 	Skemmtun og afþreying
-    7 	Íþróttir og tómstundir  
-    +/
-
-    /*
-    1 	Nei 	Flokkanúmer
-    2 	Já 	Undirflokkur ef til staðar
-    3 	Nei 	Erfiðleikastig: 1: Létt, 2: Meðal, 3: Erfið
-    4 	Já 	Gæðastig: 1: Slöpp, 2: Góð, 3: Ágæt
-    5 	Nei 	Spurningin
-    6 	Nei 	Svarið
-    */
-
-  const categoryNumber = split[0];
-  const subCategory = split[1];
-  const difficulty = split[2];
-  const quality = split[3];
-  const question = split[4];
-  const answer = split[5];
-
-  const q = {
-    categoryNumber,
-    subCategory,
-    difficulty,
-    quality,
-    question,
-    answer,
-  };
-
-  return q;
 }

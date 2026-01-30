@@ -1,50 +1,91 @@
-export function generateIndexHtml() {
-  const html = /* HTML */ `
-    <html>
-      <head>
-        <script src="scripts.js" type="module"></script>
-      <head>
-      <body>
-        <h1>Spurningaleikur!</h1>
-        <p>Velkomin! Veldu flokk til að svara spurningum í</p>
-        <ul>
-          <li><a href="saga.html">Saga</a></li>
-        </ul>
-      </body>
-    </html>
-    `;
-
-  return html;
+function page(title, body) {
+  return `<!doctype html>
+<html lang="is">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="scripts.js" type="module"></script>
+  <title>${title}</title>
+</head>
+<body>
+  <div class="container">
+    ${body}
+  </div>
+</body>
+</html>`;
 }
 
-export function generateQuestionHtml(q) {
-  const html = /* HTML */ ` <section class="question" data-answered="false">
-    <h3>${q.question}</h3>
-    <p>${q.answer}</p>
-    <button type="button" class="button button-correct">Rétt</button>
-    <button type="button" class="button button-correct">Rangt</button>
-  </section>`;
+export function generateIndexHtml(categories) {
+  const links = categories
+    .map((c) => `<li><a href="${c.slug}.html">${c.title}</a></li>`)
+    .join("\n");
 
-  return html;
+  return page(
+    "Spurningaleikur",
+    `<h1 class="page-title">Spurningaleikur</h1>
+<p class="page-subtitle">Veldu flokk til að byrja spila.</p>
+<ul class="category-links">${links}</ul>`,
+  );
 }
 
-export function generateQuestionCategoryHtml(title, questionsHtml) {
-  const html = /* HTML */ `
-    <html>
-      <head>
-        <script src="scripts.js" type="module"></script>
-      <head>
-      <body>
-        <h1>Spurningaleikur!</h1>
-        <p><a href="index.html">Til baka</a></p>
-        <div class="counter">
-          <div class="correct">0</div>
-          <div class="wrong">0</div>
-        <div class="questions">
-        <h2>${title}</h2>${questionsHtml}</div>
-      </body>
-    </html>
-    `;
+export function generateCategoryHtml({ title, slug, maxQuestions, questions }) {
+  // passar ap </script> komi ekki fyrir inni í JSON
+  const json = JSON.stringify(questions).replaceAll("</script>", "<\\/script>");
 
-  return html;
+  return page(
+    title,
+    `<header>
+  <h1 class="page-title">Spurningaleikur</h1>
+  <p class="page-subtitle"><a href="index.html">Til baka</a></p>
+</header>
+
+<section class="controls">
+  <h2>${title}</h2>
+
+  <label>
+    Gæðastig:
+    <select id="quality">
+      <option value="any" selected>Öll</option>
+      <option value="1">1 (Slöpp)</option>
+      <option value="2">2 (Góð)</option>
+      <option value="3">3 (Ágæt)</option>
+    </select>
+  </label>
+
+  <label>
+    Erfiðleikastig:
+    <select id="difficulty">
+      <option value="any" selected>Öll</option>
+      <option value="1">1 (Létt)</option>
+      <option value="2">2 (Meðal)</option>
+      <option value="3">3 (Erfið)</option>
+    </select>
+  </label>
+
+  <button id="reroll" type="button">Nýr leikur</button>
+  <div class="info">
+    <p class="guide">Sýnir allt að ${maxQuestions} spurningum.</p>
+    <p class="guide">Hægt er að sjá svar og merkja hvort þú náðir rétt eða rangt.</p>
+  </div>
+</section>
+
+<section class="scoreboard">
+  <div class="score score-correct">
+    <span class="label">Rétt:</span>
+    <span id="score-correct">0</span>
+  </div>
+  <div class="score score-wrong">
+    <span class="label">Rangt:</span>
+    <span id="score-wrong">0</span>
+  </div>
+</section>
+
+<main>
+  <div id="questions"></div>
+</main>
+
+<script type="application/json" id="questions-data">${json}</script>
+<script type="application/json" id="page-meta">${JSON.stringify({ slug, maxQuestions })}</script>`,
+  );
 }
