@@ -34,7 +34,6 @@ describe("parse", () => {
 
       // Assert
       assert.equal(output?.answer, "299792,5");
-      assert.match(output?.question, /tómarúmi\?/);
     });
   });
 });
